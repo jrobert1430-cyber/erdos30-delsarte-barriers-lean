@@ -1,0 +1,67 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{10}
+
+\bibitem{bhp2001}
+Roger~C. Baker, Glyn Harman, and J{\'a}nos Pintz, \emph{The difference between consecutive primes, {II}}, Proceedings of the London Mathematical Society \textbf{83} (2001), no.~3, 532--562.
+
+\bibitem{bfr2023}
+J{\'o}zsef Balogh, Zolt{\'a}n F{\"u}redi, and Souktik Roy, \emph{An upper bound on the size of {Sidon} sets}, The American Mathematical Monthly \textbf{130} (2023), no.~5, 437--445.
+
+\bibitem{erdos1994}
+Thomas~F. Bloom, \emph{{Erd\H{o}s} {Problem} \#30 ({Sidon} sets)}, \url{https://www.erdosproblems.com/30}, 2026.
+
+\bibitem{carterhunterobryant2025}
+Daniel Carter, Zach Hunter, and Kevin O'Bryant, \emph{On the diameter of finite {Sidon} sets}, Acta Mathematica Hungarica \textbf{175} (2025), 108--126.
+
+\bibitem{carterobryanttao2026}
+Daniel Carter, Kevin O'Bryant, and Terence Tao, \emph{On the diameter and distribution of {Sidon} sets}, arXiv:2610.36207, 2026.
+
+\bibitem{cilleruelo2010}
+Javier Cilleruelo, \emph{Sidon sets in {$\mathbb{N}^d$}}, Journal of Combinatorial Theory, Series A \textbf{117} (2010), no.~7, 857--871.
+
+\bibitem{cintioli2026}
+Patrizio Cintioli, \emph{On the distribution of dense {Golomb} rulers}, arXiv:2612.00687, 2026.
+
+\bibitem{demoura2021lean4}
+Leonardo de~Moura and Sebastian Ullrich, \emph{The {Lean} 4 theorem prover and programming language}, Automated Deduction -- CADE 28, Lecture Notes in Computer Science, vol. 12699, Springer, 2021, pp.~625--635.
+
+\bibitem{delsarte1973}
+Philippe Delsarte, \emph{An algebraic approach to the association schemes of coding theory}, Philips Research Reports Supplements, no.~10, Philips Research Laboratories, Eindhoven, 1973.
+
+\bibitem{erdos1941}
+Paul Erd{\H{o}}s and P{\'a}l Tur{\'a}n, \emph{On a problem of {Sidon} in additive number theory, and on some related problems}, Journal of the London Mathematical Society \textbf{s1-16} (1941), no.~4, 212--215.
+
+\bibitem{houzhao2026}
+Jianfeng Hou and Hongbin Zhao, \emph{An improved upper bound for finite {Sidon} sets via vector-valued smoothing}, arXiv:2607.01169, 2026.
+
+\bibitem{hulak2026}
+David~B. Hulak, Arthur~F. Ramos, and Ruy J. G.~B. de~Queiroz, \emph{Formalizing {Singer} {Sidon} constructions and {Sidon} set infrastructure in {Lean} 4}, arXiv:2605.03274, 2026.
+
+\bibitem{lindstrom1969}
+Bernt Lindstr{\"o}m, \emph{An inequality for {$B_2$}-sequences}, Journal of Combinatorial Theory \textbf{6} (1969), no.~2, 211--212.
+
+\bibitem{obryant2004}
+Kevin O'Bryant, \emph{A complete annotated bibliography of work related to {Sidon} sequences}, The Electronic Journal of Combinatorics, Dynamic Survey DS11 (doi:10.37236/32), 2004.
+
+\bibitem{obryant2025}
+\bysame, \emph{On the size of finite {Sidon} sets}, Ukrainian Mathematical Journal \textbf{76} (2025), no.~8, 1352--1368.
+
+\bibitem{oeisA003022}
+{OEIS Foundation Inc.}, \emph{Length of shortest {Golomb} ruler with $n$ marks ({Sequence} {A003022})}, The On-Line Encyclopedia of Integer Sequences, \url{https://oeis.org/A003022}, 2026.
+
+\bibitem{ruzsa1993}
+Imre~Z. Ruzsa, \emph{Solving a linear equation in a set of integers {I}}, Acta Arithmetica \textbf{65} (1993), no.~3, 259--282.
+
+\bibitem{singer1938}
+James Singer, \emph{A theorem in finite projective geometry and some applications to number theory}, Transactions of the American Mathematical Society \textbf{43} (1938), no.~3, 377--385.
+
+\bibitem{mathlib2020}
+{The mathlib Community}, \emph{The {Lean} mathematical library}, Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), ACM, 2020, pp.~367--381.
+
+\end{thebibliography}

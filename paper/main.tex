@@ -1,0 +1,181 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Sliding-Window Barriers and Kernel-Checked Exact Integer Delsarte Certificates for Sidon Sets in Lean 4},
+  pdfauthor={Josh Roberts}
+}
+\usepackage[expansion=false]{microtype}
+\usepackage{enumitem}
+
+\def\UrlBreaks{\do\/\do\_\do\-\do\.}
+\newcommand{\code}[1]{\texttt{\footnotesize #1}}
+\newcommand{\id}[1]{{\footnotesize\nolinkurl{#1}}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{Sliding-Window Barriers and Kernel-Checked}\\
+\textbf{Exact Integer Delsarte Certificates for Sidon Sets in Lean 4}}
+\author{Josh Roberts}
+\date{December 7, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $h(N)$ denote the maximum cardinality of a Sidon subset of $\{1, \dots, N\}$, i.e., a set whose pairwise sums are all distinct. Classical uniform sliding-window arguments yield $h(N) \le \sqrt{N} + N^{1/4} + \tfrac{1}{2}$, whereas Erd\H{o}s Problem~\#30 asks whether $h(N) \le \sqrt{N} + O_\varepsilon(N^\varepsilon)$ for every $\varepsilon > 0$ (which remains open).
+
+We present a Lean~4.36.0 formalization ($1{,}835$ lines across $10$ modules; $117/117$ audited theorems using strictly \texttt{propext}, \nolinkurl{Classical.choice}, and \nolinkurl{Quot.sound}; zero \texttt{sorry}, zero \nolinkurl{native_decide}) complementing existing classical Sidon formalizations in Lean~4~\cite{hulak2026}. First, we formalize the classical uniform-window barrier (\nolinkurl{window_barrier}, the $(1,1,1)$ special case of the general window-and-table barriers of Carter--O'Bryant--Tao and Cintioli): for every $N = u^4$ ($u \ge 2$) and every $m \ge 1$, $k = u^2 + u = \sqrt{N} + N^{1/4}$ satisfies $k^2 m \le (N + m - 1)(k + m - 1)$. Second, we build a purely integral rational-rotation Delsarte LP certificate verifier (\nolinkurl{Erdos30.Delsarte}) replacing floating-point cosines by Gaussian integer powers $T_j(d) = r_j^{2N-d}\operatorname{Re}((p_j + i q_j)^d)$ at Pythagorean triples $p_j^2 + q_j^2 = r_j^2$. Paired with an $O(|C|\cdot N)$ pure-\texttt{List} kernel evaluator and optimal Golomb ruler witnesses, Lean's kernel re-certifies $9$ classical exact values $h(N) = W(N) - 1$ for $N \in \{17, 24, 30, 32, 42, 50, 54, 67, 81\}$ up to $h(81) = 11$ in $3.2$\,s without \nolinkurl{native_decide}, giving machine-checked uniform-window separations at $N = 16$ ($h(16) = 5 < 6$) and $N = 81$ ($h(81) = 11 < 12$).
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+A finite set $A \subseteq \{1, \dots, N\}$ is a \emph{Sidon set} (or $B_2$-sequence) if all unordered pairwise sums $a + b$ ($a, b \in A$) are distinct; equivalently, all nonzero pairwise differences $a - b$ ($a \ne b$) are distinct~\cite{obryant2004}. Writing $h(N) = \max\{|A| : A \subseteq \{1,\dots,N\} \text{ is Sidon}\}$, classical constructions yield $h(q^2 + q + 1) \ge q + 1$ for prime powers $q$ (Singer~\cite{singer1938}), $h(2p^2) \ge p$ for primes $p$ (Erd\H{o}s--Tur\'an~\cite{erdos1941}), and $h(p(p-1)) \ge p - 1$ for primes $p$ (Ruzsa~\cite{ruzsa1993}); combined with the prime-gap bound of Baker, Harman, and Pintz~\cite{bhp2001}, these imply $h(N) \ge \sqrt{N} - O(N^{0.2625})$. On the upper-bound side, the classical uniform sliding-window method of Erd\H{o}s--Tur\'an~\cite{erdos1941}, Lindstr\"om~\cite{lindstrom1969}, and Cilleruelo~\cite{cilleruelo2010} yields $h(N) \le \sqrt{N} + N^{1/4} + \tfrac{1}{2}$. The leading $N^{1/4}$ coefficient has since been lowered successively to $0.998$ (Balogh--F\"uredi--Roy~\cite{bfr2023}), $0.99703$ (O'Bryant~\cite{obryant2025}), $0.98183$ (Carter--Hunter--O'Bryant~\cite{carterhunterobryant2025}), and $0.9435$ (Hou--Zhao~\cite{houzhao2026}), culminating in the explicit all-$N$ bound $h(N) \le \sqrt{N} + 0.945\,N^{1/4} + 0.447$ (and asymptotic coefficient $0.94304$) of Carter, O'Bryant, and Tao~\cite{carterobryanttao2026}. On the limitation side, Carter--O'Bryant--Tao~\cite[\S 5]{carterobryanttao2026} analyzed general window-and-table (WT) second-moment triples, and Cintioli~\cite{cintioli2026} established the sharp limit $2\sqrt{2}/3 \approx 0.9428$ for all WT smoothing methods. Erd\H{o}s Problem~\#30~\cite{erdos1994} asks whether $h(N) \le \sqrt{N} + O_\varepsilon(N^\varepsilon)$ for every $\varepsilon > 0$.
+
+\paragraph{Relationship to Prior Formalizations and Scope.}
+Erd\H{o}s Problem~\#30 remains \textbf{open}; this work does \emph{not} prove \code{Erdos30Conjecture}. Recently, Hulak, Ramos, and de Queiroz~\cite{hulak2026} presented a comprehensive Lean~4 formalization of Singer's projective-plane Sidon construction, Lindstr\"om's cross-difference and shift-incidence upper bounds, unconditional $h(N) = \Theta(\sqrt{N})$ estimates, and conditional prime-gap reductions. Our foundational modules (\code{Basic}, \code{Lindstrom}, \code{Constructions}, \code{Ruzsa}) overlap that classical infrastructure (we formalize the Erd\H{o}s--Tur\'an parabola, Ruzsa's construction, Bertrand's postulate lower bound, and Cilleruelo's $+\tfrac{1}{2}$ constant, while omitting Singer's construction and the $2023$--$2026$ smoothed upper bounds). Our distinct formalization contributions in Lean~4~\cite{demoura2021lean4,mathlib2020} are:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item a kernel-checked formalization (\code{window\_barrier}) of the classical uniform-window barrier (the WT triple $(1,1,1)$ special case; cf.~\cite[\S 5]{carterobryanttao2026} and~\cite{cintioli2026} for the sharp barrier over all window-and-table methods), showing that~\eqref{eq:window} cannot exclude $k = \sqrt{N} + N^{1/4}$ at any perfect fourth power $N = u^4$ ($u \ge 2$);
+  \item a purely integral \emph{rational-rotation Delsarte certificate framework} (\code{Erdos30/Delsarte.lean}) using Pythagorean triples $p_j^2 + q_j^2 = r_j^2$ to eliminate floating-point cosines, coupled with an $O(|C|\cdot N)$ kernel evaluator checked purely via \code{decide} (zero \code{native\_decide});
+  \item kernel-checked re-certifications of the classical optimal Golomb-ruler values~\cite{oeisA003022} $h(N)$ at $N \in \{16, 17, 24, 30, 32, 42, 50, 54, 67, 81\}$---all strictly below the uniform-window bound $W(N)$---together with formal joint barrier separations at $N = 2^4 = 16$ and $N = 3^4 = 81$ (\id{Erdos30/DelsarteCerts.lean}).
+\end{enumerate}
+
+\section{Locked Specification and Classical Foundation}
+\label{sec:foundation}
+
+All proofs target an immutable anchor file (\code{Erdos30/Statement.lean}) defining:
+\begin{align*}
+  \mathrm{IsSidon}(A) &\iff \forall a,b,c,d \in A,\; a + b = c + d \implies (a = c \wedge b = d) \vee (a = d \wedge b = c),\\
+  \mathrm{IsSidonIn}(N, A) &\iff A \subseteq [1, N] \wedge \mathrm{IsSidon}(A),\\
+  \mathrm{maxSidonSize}(N) &= \sup\{k \in \mathbb{N} : \exists A,\; \mathrm{IsSidonIn}(N, A) \wedge |A| = k\}.
+\end{align*}
+Module \id{Erdos30/Basic.lean} proves maximum attainment (\id{exists_isSidonIn_card_eq_max}), monotonicity in $N$ (\id{maxSidonSize_mono}), off-diagonal difference injectivity (\code{IsSidon.sub\_inj}), and the elementary counting bound $k(k-1) \le 2(N-1)$. Modules \code{Lindstrom.lean}, \code{Constructions.lean}, and \code{Ruzsa.lean} establish:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Sliding-window inequality} (\code{window\_ineq}): for every Sidon $A \subseteq [1, N]$ of size $k$ and every window length $m \ge 1$,
+    \begin{equation}
+      \label{eq:window}
+      k^2 m \le (N + m - 1)(k + m - 1).
+    \end{equation}
+  \item \emph{Upper bounds:} $h(N) \le \sqrt{N} + N^{1/4} + 1$ (\id{maxSidonSize_le_lindstrom}, Lindstr\"om~\cite{lindstrom1969}) and the sharpened bound $h(N) \le \sqrt{N} + N^{1/4} + \tfrac{1}{2}$ (\id{maxSidonSize_le_sqrt_add_rpow_add_half}, matching Cilleruelo's constant~\cite{cilleruelo2010}).
+  \item \emph{Lower bounds:} $p \le h(2p^2)$ (\id{prime_le_maxSidonSize}, Erd\H{o}s--Tur\'an~\cite{erdos1941}), $p - 1 \le h(p(p-1))$ (\id{prime_sub_one_le_maxSidonSize}, Ruzsa~\cite{ruzsa1993}), $\lfloor\sqrt{N}\rfloor/2 \le h(N)$ (\id{sqrt_div_two_le_maxSidonSize}, via Bertrand's postulate), and the two-sided sequence bound $\sqrt{N} - \tfrac{1}{2} \le h(N) \le \sqrt{N} + N^{1/4} + \tfrac{1}{2}$ along $N = p(p-1)$ (\id{two_sided_on_ruzsa_sequence}).
+\end{itemize}
+
+\section{Formal Sliding-Window Barrier}
+\label{sec:barrier}
+
+For any $N \ge 1$, let $W(N)$ denote the largest integer $k$ satisfying~\eqref{eq:window} for all $m \ge 1$. Our first main theorem proves inside Lean~4 (\code{Erdos30/Frontier.lean}) that the sliding-window inequality~\eqref{eq:window} cannot exclude $k = \sqrt{N} + N^{1/4}$ along the infinite sequence of perfect fourth powers.
+
+\begin{theorem}[Sliding-Window Barrier; \code{window\_barrier}, \code{barrier\_value\_eq}]
+\label{thm:barrier}
+For every integer $u \ge 2$ and every window length $m \ge 1$, setting $N = u^4$ and $k = u^2 + u = \sqrt{N} + N^{1/4}$,
+\[
+  (u^2 + u)^2 m \le (u^4 + m - 1)(u^2 + u + m - 1).
+\]
+Consequently, $W(u^4) \ge u^2 + u = \sqrt{u^4} + (u^4)^{1/4}$, so no choice of window length $m$ in~\eqref{eq:window} can prove $h(N) < \sqrt{N} + N^{1/4}$.
+\end{theorem}
+
+\begin{proof}[Proof sketch (formalized in \textnormal{\code{window\_barrier\_int}})]
+Writing $B = u^4 + (u^2 + u) - 2 - (u^2 + u)^2$ and $C = (u^4 - 1)(u^2 + u - 1)$, expanding gives the exact identity
+\[
+  4\big((u^4 + m - 1)(u^2 + u + m - 1) - (u^2 + u)^2 m\big)
+  = (2m + B)^2 + u^2(4u^3 - 8u - 5).
+\]
+For $u \ge 2$, $4u^3 - 8u - 5 \ge 11 > 0$, so both summands are nonnegative for every $m \in \mathbb{Z}$.
+\end{proof}
+
+On $N = u^4$, the lower end $0$ appears to be attained ($W(u^4) = u^2 + u$ for all $u$ we checked); across all $N$, combining Theorem~\ref{thm:barrier} with the $+\tfrac{1}{2}$ upper bound~\cite{cilleruelo2010} brackets the optimal additive constant of~\eqref{eq:window} in $[0, \tfrac{1}{2}]$, with numerical search in \id{scripts/window_constant_scan.py} attaining $W(N) - \sqrt{N} - N^{1/4} \approx 0.4894$ at $N = 1{,}867{,}442$. For the sharp barrier over all (weighted/signed) window-and-table triples, see Carter--O'Bryant--Tao~\cite[\S 5]{carterobryanttao2026} and Cintioli~\cite{cintioli2026}.
+
+\section{Exact Integer Rational-Rotation Delsarte Certificates}
+\label{sec:delsarte}
+
+To break past $W(N)$ with machine-checked proofs, we turn to Delsarte's positive-definite linear-programming method~\cite{delsarte1973}. Any nonnegative sum of characters $G(d) = \sum_{j=1}^J \mu_j \cos(d \theta_j)$ ($\mu_j \ge 0$) is positive definite on $\mathbb{Z}$, yielding for any Sidon set $A \subseteq [1, N]$ of cardinality $k$ and any threshold $\tau \in \mathbb{R}$,
+\[
+  0 \le \sum_{a,b \in A} G(|a-b|) = k G(0) + 2 \sum_{d \in D(A)} G(d)
+    \le k G(0) + k(k-1)\tau + 2 \sum_{d=1}^{N-1} \max(G(d) - \tau, 0),
+\]
+where $D(A) = \{a - b : a, b \in A,\, b < a\} \subseteq [1, N-1]$ has $|D(A)| = k(k-1)/2$ distinct differences.
+
+\paragraph{Eliminating Floating-Point Trigonometry via Pythagorean Triples.}
+Direct formalization of $\cos(d\theta_j)$ requires interval arithmetic over transcendental functions. Instead, choose rational angles from Pythagorean triples $(p_j, q_j, r_j) \in \mathbb{Z} \times \mathbb{Z} \times \mathbb{N}$ satisfying $p_j^2 + q_j^2 = r_j^2$ ($r_j > 0$), set $w_j = p_j + i q_j \in \mathbb{Z}[i]$, and define the purely integral Toeplitz kernels (\code{Erdos30/Delsarte.lean}):
+\begin{equation}
+  \label{eq:pyT}
+  T_j(d) = r_j^{2N - d} \operatorname{Re}\big((p_j + i q_j)^d\big) \in \mathbb{Z}, \qquad
+  G(d) = \sum_{j=1}^J m_j T_j(d) \in \mathbb{Z} \quad (m_j \in \mathbb{N}).
+\end{equation}
+
+\begin{theorem}[Positive Definiteness and Exact Delsarte Bound; \code{pyT\_pd}, \id{delsarte_sidon_ineq}]
+\label{thm:delsarte}
+Let $C = [(p_j, q_j, r_j, m_j)]_{j=1}^J$ satisfy $p_j^2 + q_j^2 = r_j^2$ for every $j$. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item For every $b \le a \le N$, setting $u_j(a) = r_j^{N-a}(p_j + i q_j)^a \in \mathbb{C}$, one has $T_j(a - b) = \operatorname{Re}(u_j(a)\overline{u_j(b)})$ (\textnormal{\code{pyT\_eq\_re}}), whence $\sum_{a,b \in A} G(|a-b|) = \sum_{j=1}^J m_j \big|\sum_{a \in A} u_j(a)\big|^2 \ge 0$ (\textnormal{\code{certG\_pd}}).
+  \item For every Sidon subset $A \subseteq [1, N]$ of size $k'$ and every integer threshold $\tau \in \mathbb{Z}$,
+    \begin{equation}
+      \label{eq:delsarte_int}
+      0 \le k' G(0) + k'(k' - 1)\tau + 2 \sum_{d=1}^{N-1} \max(G(d) - \tau, 0).
+    \end{equation}
+  \item If the right-hand side of~\eqref{eq:delsarte_int} is strictly negative at $k' = k + 1$, then $h(N) \le k$ (\textnormal{\id{maxSidonSize_le_of_delsarte_sum}}).
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Fast $O(|C|\cdot N)$ Kernel Verification Without \texttt{native\_decide}.}
+Evaluating \code{Finset.sum} over \code{Finset.Icc 1 (N - 1)} directly in Lean's kernel triggers expensive symbolic reduction over \code{Multiset} quotients. Instead, \id{Erdos30/Delsarte.lean} defines a pure \code{List} $\mathbb{Z}$ evaluator \code{certRHSFast} that computes: (i)~the real parts $[\operatorname{Re}(w_j^0), \dots, \operatorname{Re}(w_j^{N-1})]$ iteratively in $O(N)$ Gaussian multiplications (\code{reListGo}); (ii)~the powers $[r_j^{2N}, r_j^{2N-1}, \dots, r_j^{N+1}]$ via a single power $r_j^{N+1}$ followed by $N - 1$ multiplications and reversal (\code{rpowRev}); and (iii)~pointwise linear combination and positive-excess summation (\code{posExcessSum}). Theorem \id{certRHSFast_eq} proves exact equality with the right-hand side of~\eqref{eq:delsarte_int}, yielding the single-line kernel gate \id{maxSidonSize_le_of_delsarte}: Lean's kernel checks \code{allPythagorean C = true} and \code{certRHSFast C N (k + 1) $\tau$ < 0} via \code{decide} (GMP integer arithmetic inside kernel reduction), introducing zero \id{Lean.ofReduceBool} or \id{Lean.trustCompiler} axioms. For matching lower bounds, \id{le_maxSidonSize_of_list} verifies strictly increasing Golomb ruler witnesses in $O(k^2)$ integer checks via \code{allPairsLe}.
+
+\section{Certified Values up to \texorpdfstring{$N = 81$}{N = 81} and Barrier Separations}
+\label{sec:certs}
+
+Using \id{scripts/lp_certificate.py} to solve the floating-point Delsarte cutting-plane LP, select nearby Pythagorean angles, prune support greedily, and clear denominators, we obtained $9$ exact integer certificates across $N \in \{17, 24, 30, 32, 42, 50, 54, 67, 81\}$---the right endpoint of each maximal run of $13 \le N \le 81$ on which the floating-point Delsarte LP bound is strictly below $W(N)$ (\id{data/lp_vs_window_small_N.txt}), plus smaller certificates at $N = 30, 50$ (at $N \in \{25, 33, 34, 43, 44, 55, 68, \dots, 72\}$ the pair-difference LP does not beat $W(N)$). The exact values $h(N)$ for $N \le 81$ are classical optimal Golomb-ruler benchmarks~\cite{oeisA003022}; our contribution is providing self-contained, kernel-checked LP-certificate proofs of these values in Lean~4. All $9$ certificates, together with optimal Golomb ruler witnesses, are compiled and kernel-verified in \id{Erdos30/DelsarteCerts.lean} in $3.2$\,s total wall time (Table~\ref{tab:certs}).
+
+\begin{table}[!ht]
+\centering
+\caption{All $9$ Lean~4.36 kernel-checked exact integer Delsarte certificates (in \nolinkurl{DelsarteCerts.lean}; built in $3.2$\,s total, zero \texttt{native\_decide}, strictly standard axioms) plus $N = 16 = 2^4$ via monotonicity. Every row strictly beats the best sliding-window bound $W(N)$.}
+\label{tab:certs}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}rrrrr>{\raggedright\arraybackslash}p{4.55cm}>{\raggedright\arraybackslash}p{4.55cm}@{}}
+\toprule
+$N$ & $W(N)$ & $h(N)$ & $J$ & $|\tau|$ dig. & Pythagorean Triples $(p_j, q_j, r_j)$ & Optimal Sidon Witness \\
+\midrule
+16 & 6 & 5 & -- & -- & Monotonicity from $N = 17$ & $\{1,2,5,10,12\}$ \\
+17 & 6 & 5 & 1 & 54 & $(24, 7, 25)$ & $\{1,2,5,10,12\}$ \\
+24 & 7 & 6 & 1 & 171 & $(2640, 511, 2689)$ & $\{1,2,5,11,13,18\}$ \\
+30 & 8 & 7 & 1 & 122 & $(84, 13, 85)$ & $\{1,2,5,11,19,24,26\}$ \\
+32 & 8 & 7 & 1 & 153 & $(195, 28, 197)$ & $\{1,2,5,11,19,24,26\}$ \\
+42 & 9 & 8 & 1 & 217 & $(323, 36, 325)$ & $\{1,2,5,10,16,23,33,35\}$ \\
+50 & 10 & 9 & 2 & 483 & $(264, 23, 265)$, $(220, 21, 221)$ & $\{1,2,6,13,26,28,36,42,45\}$ \\
+54 & 10 & 9 & 3 & 922 & $(176, 57, 185)$, $(7161, 1360, 7289)$, $(8265, 728, 8297)$ & $\{1,2,6,13,26,28,36,42,45\}$ \\
+67 & 11 & 10 & 3 & 1441 & $(1591, 240, 1609)$, $(3440, 249, 3449)$, $(8881, 2280, 9169)$ & $\{1,2,7,11,24,27,35,42,54,56\}$ \\
+81 & 12 & 11 & 3 & 1650 & $(416, 87, 425)$, $(3268, 405, 3293)$, $(9991, 600, 10009)$ & $\{1,2,5,14,29,34,48,55,65,71,73\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{corollary}[Barrier Separations; \id{window_barrier_beaten_16}, \id{window_barrier_beaten_81}]
+\label{cor:sep}
+At the first two fourth powers $N = 2^4 = 16$ ($k = 6$) and $N = 3^4 = 81$ ($k = 12$), Lean~4's kernel simultaneously certifies:
+\begin{align*}
+  \big(\forall m \ge 1,\; 6^2 m \le (16 + m - 1)(6 + m - 1)\big) &\;\wedge\; \mathrm{maxSidonSize}(16) = 5,\\
+  \big(\forall m \ge 1,\; 12^2 m \le (81 + m - 1)(12 + m - 1)\big) &\;\wedge\; \mathrm{maxSidonSize}(81) = 11.
+\end{align*}
+\end{corollary}
+
+\paragraph{Code Availability, Verification Audit, and Limitations.}
+All Lean~4 proofs, certificates, and verification scripts are publicly available at \url{https://github.com/jrobert1430-cyber/erdos30-delsarte-barriers-lean}. Running \code{python3} \id{verify/verify_receipt.py} (or \id{./scripts/audit_axioms.sh} and \code{lake env lean} \id{scripts/AxCheck.lean}) independently re-verifies all $9$ certificates in exact Python integer arithmetic, compiles all $10$ Lean~4.36.0 modules ($1{,}835$ LOC, zero errors), confirms zero forbidden tokens (\code{sorry}, \code{admit}, \code{axiom}, \code{unsafe}, \code{partial}, \code{implemented\_by}, \code{native\_decide}, \code{extern}, \code{opaque}), and confirms that all $117/117$ audited theorems (and all $30/30$ headline theorems in \id{scripts/AxCheck.lean}) depend strictly on \code{propext}, \code{Classical.choice}, and \code{Quot.sound}. While our rational-rotation Delsarte certificates strictly beat the uniform-window barrier at finite $N \le 81$ (including $N = 16, 81$), we certify only finite-$N$ instances here and do not claim that the pair-difference LP asymptotically improves $O(N^{1/4})$ or resolves Erd\H{o}s Problem~\#30.
+
+\section*{AI-Assistance and Reproducible Verification Disclosure}
+
+Portions of the Lean~4 proof engineering, certificate generation scripts, and manuscript drafting were assisted by custom locally trained reasoning models and an automated verification harness developed by the author, alongside general-purpose large language model assistants (Gemini and Claude). Every theorem, axiom check, exact integer Delsarte certificate ($N = 17..81$), and window-barrier separation is deterministically verified by Lean~4.36.0 (\code{lake build}, \id{scripts/audit_axioms.sh}, \id{scripts/AxCheck.lean}) and \id{verify/verify_receipt.py}; none of these models or tools are required to verify any result in this paper.
+
+{\small\raggedright
+\bibliographystyle{amsplain}
+\bibliography{references}
+}
+\end{document}

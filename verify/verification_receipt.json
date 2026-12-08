@@ -1,0 +1,468 @@
+{
+  "project": "erdos30-delsarte-barriers-lean",
+  "repository": "https://github.com/jrobert1430-cyber/erdos30-delsarte-barriers-lean",
+  "author": "Josh Roberts",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "lean_modules": 10,
+  "lean_loc": 1835,
+  "audited_declarations": 117,
+  "headline_theorems_checked": 30,
+  "allowed_axioms_only": true,
+  "forbidden_tokens_zero": true,
+  "kernel_checked_delsarte_certs": 9,
+  "window_barrier_separations": [
+    "Erdos30.window_barrier_beaten_16",
+    "Erdos30.window_barrier_beaten_81"
+  ],
+  "certificates": [
+    {
+      "N": 17,
+      "excluded_k": 6,
+      "exact_h_N": 5,
+      "window_bound_W_N": 6,
+      "beats_window": true,
+      "num_triples": 1,
+      "triples": [
+        [
+          24,
+          7,
+          25
+        ]
+      ],
+      "tau_digits": 54,
+      "rhs_negative": true,
+      "witness": [
+        1,
+        2,
+        5,
+        10,
+        12
+      ],
+      "lean_theorem_upper": "Erdos30.maxSidonSize_le_5_at_17",
+      "lean_theorem_exact": "Erdos30.maxSidonSize_17"
+    },
+    {
+      "N": 24,
+      "excluded_k": 7,
+      "exact_h_N": 6,
+      "window_bound_W_N": 7,
+      "beats_window": true,
+      "num_triples": 1,
+      "triples": [
+        [
+          2640,
+          511,
+          2689
+        ]
+      ],
+      "tau_digits": 171,
+      "rhs_negative": true,
+      "witness": [
+        1,
+        2,
+        5,
+        11,
+        13,
+        18
+      ],
+      "lean_theorem_upper": "Erdos30.maxSidonSize_le_6_at_24",
+      "lean_theorem_exact": "Erdos30.maxSidonSize_24"
+    },
+    {
+      "N": 30,
+      "excluded_k": 8,
+      "exact_h_N": 7,
+      "window_bound_W_N": 8,
+      "beats_window": true,
+      "num_triples": 1,
+      "triples": [
+        [
+          84,
+          13,
+          85
+        ]
+      ],
+      "tau_digits": 122,
+      "rhs_negative": true,
+      "witness": [
+        1,
+        2,
+        5,
+        11,
+        19,
+        24,
+        26
+      ],
+      "lean_theorem_upper": "Erdos30.maxSidonSize_le_7_at_30",
+      "lean_theorem_exact": "Erdos30.maxSidonSize_30"
+    },
+    {
+      "N": 32,
+      "excluded_k": 8,
+      "exact_h_N": 7,
+      "window_bound_W_N": 8,
+      "beats_window": true,
+      "num_triples": 1,
+      "triples": [
+        [
+          195,
+          28,
+          197
+        ]
+      ],
+      "tau_digits": 153,
+      "rhs_negative": true,
+      "witness": [
+        1,
+        2,
+        5,
+        11,
+        19,
+        24,
+        26
+      ],
+      "lean_theorem_upper": "Erdos30.maxSidonSize_le_7_at_32",
+      "lean_theorem_exact": "Erdos30.maxSidonSize_32"
+    },
+    {
+      "N": 42,
+      "excluded_k": 9,
+      "exact_h_N": 8,
+      "window_bound_W_N": 9,
+      "beats_window": true,
+      "num_triples": 1,
+      "triples": [
+        [
+          323,
+          36,
+          325
+        ]
+      ],
+      "tau_digits": 217,
+      "rhs_negative": true,
+      "witness": [
+        1,
+        2,
+        5,
+        10,
+        16,
+        23,
+        33,
+        35
+      ],
+      "lean_theorem_upper": "Erdos30.maxSidonSize_le_8_at_42",
+      "lean_theorem_exact": "Erdos30.maxSidonSize_42"
+    },
+    {
+      "N": 50,
+      "excluded_k": 10,
+      "exact_h_N": 9,
+      "window_bound_W_N": 10,
+      "beats_window": true,
+      "num_triples": 2,
+      "triples": [
+        [
+          264,
+          23,
+          265
+        ],
+        [
+          220,
+          21,
+          221
+        ]
+      ],
+      "tau_digits": 483,
+      "rhs_negative": true,
+      "witness": [
+        1,
+        2,
+        6,
+        13,
+        26,
+        28,
+        36,
+        42,
+        45
+      ],
+      "lean_theorem_upper": "Erdos30.maxSidonSize_le_9_at_50",
+      "lean_theorem_exact": "Erdos30.maxSidonSize_50"
+    },
+    {
+      "N": 54,
+      "excluded_k": 10,
+      "exact_h_N": 9,
+      "window_bound_W_N": 10,
+      "beats_window": true,
+      "num_triples": 3,
+      "triples": [
+        [
+          176,
+          57,
+          185
+        ],
+        [
+          7161,
+          1360,
+          7289
+        ],
+        [
+          8265,
+          728,
+          8297
+        ]
+      ],
+      "tau_digits": 922,
+      "rhs_negative": true,
+      "witness": [
+        1,
+        2,
+        6,
+        13,
+        26,
+        28,
+        36,
+        42,
+        45
+      ],
+      "lean_theorem_upper": "Erdos30.maxSidonSize_le_9_at_54",
+      "lean_theorem_exact": "Erdos30.maxSidonSize_54"
+    },
+    {
+      "N": 67,
+      "excluded_k": 11,
+      "exact_h_N": 10,
+      "window_bound_W_N": 11,
+      "beats_window": true,
+      "num_triples": 3,
+      "triples": [
+        [
+          1591,
+          240,
+          1609
+        ],
+        [
+          3440,
+          249,
+          3449
+        ],
+        [
+          8881,
+          2280,
+          9169
+        ]
+      ],
+      "tau_digits": 1441,
+      "rhs_negative": true,
+      "witness": [
+        1,
+        2,
+        7,
+        11,
+        24,
+        27,
+        35,
+        42,
+        54,
+        56
+      ],
+      "lean_theorem_upper": "Erdos30.maxSidonSize_le_10_at_67",
+      "lean_theorem_exact": "Erdos30.maxSidonSize_67"
+    },
+    {
+      "N": 81,
+      "excluded_k": 12,
+      "exact_h_N": 11,
+      "window_bound_W_N": 12,
+      "beats_window": true,
+      "num_triples": 3,
+      "triples": [
+        [
+          416,
+          87,
+          425
+        ],
+        [
+          3268,
+          405,
+          3293
+        ],
+        [
+          9991,
+          600,
+          10009
+        ]
+      ],
+      "tau_digits": 1650,
+      "rhs_negative": true,
+      "witness": [
+        1,
+        2,
+        5,
+        14,
+        29,
+        34,
+        48,
+        55,
+        65,
+        71,
+        73
+      ],
+      "lean_theorem_upper": "Erdos30.maxSidonSize_le_11_at_81",
+      "lean_theorem_exact": "Erdos30.maxSidonSize_81"
+    }
+  ],
+  "headline_axioms": {
+    "Erdos30.exists_isSidonIn_card_eq_max": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.card_mul_card_sub_one_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.window_ineq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.maxSidonSize_le_lindstrom": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.maxSidonSize_le_sqrt_add_rpow_add_half": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.prime_le_maxSidonSize": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.prime_sub_one_le_maxSidonSize": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.sqrt_div_two_le_maxSidonSize": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.two_sided_on_ruzsa_sequence": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.window_barrier_int": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.window_barrier": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.barrier_value_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.pyT_pd": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.certG_pd": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.delsarte_sidon_ineq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.certRHSFast_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.maxSidonSize_le_of_delsarte": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.le_maxSidonSize_of_list": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.maxSidonSize_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.maxSidonSize_17": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.maxSidonSize_24": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.maxSidonSize_30": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.maxSidonSize_32": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.maxSidonSize_42": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.maxSidonSize_50": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.maxSidonSize_54": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.maxSidonSize_67": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.maxSidonSize_81": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.window_barrier_beaten_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos30.window_barrier_beaten_81": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "pass": true
+}

@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization, Delsarte certificate verifier, or manuscript, please cite it as below."
+title: "Sliding-Window Barriers and Kernel-Checked Exact Integer Delsarte Certificates for Sidon Sets in Lean 4"
+authors:
+  - family-names: Roberts
+    given-names: Josh
+repository-code: "https://github.com/jrobert1430-cyber/erdos30-delsarte-barriers-lean"
+date-released: 2026-12-07
+version: "1.0.0"
+license:
+  - Apache-2.0
+  - CC-BY-4.0
+keywords:
+  - Sidon sets
+  - Erdos Problem 30
+  - Lean 4
+  - Delsarte linear programming bound
+  - Pythagorean triples
+  - formal verification
