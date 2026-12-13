@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-label="Erdos #30 in Lean 4.36: Sliding-Window Barrier vs. Exact Integer Delsarte Certificates">
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="960" height="400" fill="#0f172a"/>
+
+  <!-- Header -->
+  <text x="24" y="34" font-size="17" font-weight="700" fill="#f8fafc">Erdős #30 in Lean 4.36: Sliding-Window Barrier vs. Integer Delsarte Certificates</text>
+  <text x="24" y="54" font-size="12" fill="#94a3b8">1,835 Lean LOC · 10 modules · 117/117 audited theorems · 0 sorry · 0 native_decide · [propext, Classical.choice, Quot.sound]</text>
+
+  <!-- Left Panel: Grouped Bar Chart -->
+  <rect x="24" y="70" width="528" height="310" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="40" y="95" font-size="13.5" font-weight="700" fill="#f8fafc">Kernel-Certified Bounds: W(N) vs. Exact h(N)</text>
+
+  <!-- Legend -->
+  <rect x="342" y="85" width="10" height="10" rx="2" fill="#f87171"/>
+  <text x="357" y="94" font-size="11" fill="#cbd5e1">W(N) window</text>
+  <rect x="440" y="85" width="10" height="10" rx="2" fill="#4ade80"/>
+  <text x="455" y="94" font-size="11" fill="#cbd5e1">h(N) certified</text>
+
+  <!-- Horizontal Gridlines (y = 330 - 16*val) -->
+  <line x1="68" y1="330" x2="534" y2="330" stroke="#475569" stroke-width="1"/>
+  <text x="58" y="334" text-anchor="end" font-size="10.5" fill="#94a3b8">0</text>
+
+  <line x1="68" y1="266" x2="534" y2="266" stroke="#334155" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="58" y="270" text-anchor="end" font-size="10.5" fill="#94a3b8">4</text>
+
+  <line x1="68" y1="202" x2="534" y2="202" stroke="#334155" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="58" y="206" text-anchor="end" font-size="10.5" fill="#94a3b8">8</text>
+
+  <line x1="68" y1="138" x2="534" y2="138" stroke="#334155" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="58" y="142" text-anchor="end" font-size="10.5" fill="#94a3b8">12</text>
+
+  <!-- Highlight boxes for N = 16 (2^4) and N = 81 (3^4) -->
+  <rect x="72" y="114" width="42" height="248" rx="6" fill="#38bdf8" fill-opacity="0.10" stroke="#38bdf8" stroke-opacity="0.6" stroke-dasharray="3 2"/>
+  <rect x="486" y="114" width="42" height="248" rx="6" fill="#38bdf8" fill-opacity="0.10" stroke="#38bdf8" stroke-opacity="0.6" stroke-dasharray="3 2"/>
+
+  <!-- Group 0: N=16 (W=6->y=234 h=96, h=5->y=250 h=80), x0=75 -->
+  <rect x="76" y="234" width="15" height="96" rx="2" fill="#f87171"/>
+  <text x="83.5" y="229" text-anchor="middle" font-size="10" font-weight="700" fill="#fca5a5">6</text>
+  <rect x="94" y="250" width="15" height="80" rx="2" fill="#4ade80"/>
+  <text x="101.5" y="245" text-anchor="middle" font-size="10" font-weight="700" fill="#86efac">5</text>
+  <text x="93" y="345" text-anchor="middle" font-size="11" font-weight="700" fill="#f8fafc">16*</text>
+  <text x="93" y="357" text-anchor="middle" font-size="9" font-weight="700" fill="#38bdf8">u=2</text>
+
+  <!-- Group 1: N=17 (W=6, h=5), x0=121 -->
+  <rect x="122" y="234" width="15" height="96" rx="2" fill="#f87171"/>
+  <text x="129.5" y="229" text-anchor="middle" font-size="10" font-weight="700" fill="#fca5a5">6</text>
+  <rect x="140" y="250" width="15" height="80" rx="2" fill="#4ade80"/>
+  <text x="147.5" y="245" text-anchor="middle" font-size="10" font-weight="700" fill="#86efac">5</text>
+  <text x="139" y="345" text-anchor="middle" font-size="11" font-weight="600" fill="#cbd5e1">17</text>
+
+  <!-- Group 2: N=24 (W=7->y=218 h=112, h=6->y=234 h=96), x0=167 -->
+  <rect x="168" y="218" width="15" height="112" rx="2" fill="#f87171"/>
+  <text x="175.5" y="213" text-anchor="middle" font-size="10" font-weight="700" fill="#fca5a5">7</text>
+  <rect x="186" y="234" width="15" height="96" rx="2" fill="#4ade80"/>
+  <text x="193.5" y="229" text-anchor="middle" font-size="10" font-weight="700" fill="#86efac">6</text>
+  <text x="185" y="345" text-anchor="middle" font-size="11" font-weight="600" fill="#cbd5e1">24</text>
+
+  <!-- Group 3: N=30 (W=8->y=202 h=128, h=7->y=218 h=112), x0=213 -->
+  <rect x="214" y="202" width="15" height="128" rx="2" fill="#f87171"/>
+  <text x="221.5" y="197" text-anchor="middle" font-size="10" font-weight="700" fill="#fca5a5">8</text>
+  <rect x="232" y="218" width="15" height="112" rx="2" fill="#4ade80"/>
+  <text x="239.5" y="213" text-anchor="middle" font-size="10" font-weight="700" fill="#86efac">7</text>
+  <text x="231" y="345" text-anchor="middle" font-size="11" font-weight="600" fill="#cbd5e1">30</text>
+
+  <!-- Group 4: N=32 (W=8, h=7), x0=259 -->
+  <rect x="260" y="202" width="15" height="128" rx="2" fill="#f87171"/>
+  <text x="267.5" y="197" text-anchor="middle" font-size="10" font-weight="700" fill="#fca5a5">8</text>
+  <rect x="278" y="218" width="15" height="112" rx="2" fill="#4ade80"/>
+  <text x="285.5" y="213" text-anchor="middle" font-size="10" font-weight="700" fill="#86efac">7</text>
+  <text x="277" y="345" text-anchor="middle" font-size="11" font-weight="600" fill="#cbd5e1">32</text>
+
+  <!-- Group 5: N=42 (W=9->y=186 h=144, h=8->y=202 h=128), x0=305 -->
+  <rect x="306" y="186" width="15" height="144" rx="2" fill="#f87171"/>
+  <text x="313.5" y="181" text-anchor="middle" font-size="10" font-weight="700" fill="#fca5a5">9</text>
+  <rect x="324" y="202" width="15" height="128" rx="2" fill="#4ade80"/>
+  <text x="331.5" y="197" text-anchor="middle" font-size="10" font-weight="700" fill="#86efac">8</text>
+  <text x="323" y="345" text-anchor="middle" font-size="11" font-weight="600" fill="#cbd5e1">42</text>
+
+  <!-- Group 6: N=50 (W=10->y=170 h=160, h=9->y=186 h=144), x0=351 -->
+  <rect x="352" y="170" width="15" height="160" rx="2" fill="#f87171"/>
+  <text x="359.5" y="165" text-anchor="middle" font-size="10" font-weight="700" fill="#fca5a5">10</text>
+  <rect x="370" y="186" width="15" height="144" rx="2" fill="#4ade80"/>
+  <text x="377.5" y="181" text-anchor="middle" font-size="10" font-weight="700" fill="#86efac">9</text>
+  <text x="369" y="345" text-anchor="middle" font-size="11" font-weight="600" fill="#cbd5e1">50</text>
+
+  <!-- Group 7: N=54 (W=10, h=9), x0=397 -->
+  <rect x="398" y="170" width="15" height="160" rx="2" fill="#f87171"/>
+  <text x="405.5" y="165" text-anchor="middle" font-size="10" font-weight="700" fill="#fca5a5">10</text>
+  <rect x="416" y="186" width="15" height="144" rx="2" fill="#4ade80"/>
+  <text x="423.5" y="181" text-anchor="middle" font-size="10" font-weight="700" fill="#86efac">9</text>
+  <text x="415" y="345" text-anchor="middle" font-size="11" font-weight="600" fill="#cbd5e1">54</text>
+
+  <!-- Group 8: N=67 (W=11->y=154 h=176, h=10->y=170 h=160), x0=443 -->
+  <rect x="444" y="154" width="15" height="176" rx="2" fill="#f87171"/>
+  <text x="451.5" y="149" text-anchor="middle" font-size="10" font-weight="700" fill="#fca5a5">11</text>
+  <rect x="462" y="170" width="15" height="160" rx="2" fill="#4ade80"/>
+  <text x="469.5" y="165" text-anchor="middle" font-size="10" font-weight="700" fill="#86efac">10</text>
+  <text x="461" y="345" text-anchor="middle" font-size="11" font-weight="600" fill="#cbd5e1">67</text>
+
+  <!-- Group 9: N=81 (W=12->y=138 h=192, h=11->y=154 h=176), x0=489 -->
+  <rect x="490" y="138" width="15" height="192" rx="2" fill="#f87171"/>
+  <text x="497.5" y="133" text-anchor="middle" font-size="10" font-weight="700" fill="#fca5a5">12</text>
+  <rect x="508" y="154" width="15" height="176" rx="2" fill="#4ade80"/>
+  <text x="515.5" y="149" text-anchor="middle" font-size="10" font-weight="700" fill="#86efac">11</text>
+  <text x="507" y="345" text-anchor="middle" font-size="11" font-weight="700" fill="#f8fafc">81</text>
+  <text x="507" y="357" text-anchor="middle" font-size="9" font-weight="700" fill="#38bdf8">u=3</text>
+
+  <text x="40" y="372" font-size="10" fill="#94a3b8">* N=16 by monotonicity from N=17; dashed cyan = formal barrier separations at N=u⁴.</text>
+
+  <!-- Right Panel: 3 Architecture Cards -->
+  <!-- Card 1 -->
+  <rect x="568" y="70" width="368" height="94" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="568" y="70" width="4" height="94" rx="2" fill="#f87171"/>
+  <text x="584" y="91" font-size="12.5" font-weight="700" fill="#f8fafc">1. Sliding-Window Barrier (Frontier.lean)</text>
+  <text x="584" y="111" font-size="11" fill="#cbd5e1">window_ineq: k²m ≤ (N+m−1)(k+m−1) ⇒ √N+N¹ᐟ⁴+½</text>
+  <text x="584" y="128" font-size="11" fill="#cbd5e1">window_barrier: N = u⁴ (u≥2), k = u²+u passes ∀m≥1</text>
+  <text x="584" y="146" font-size="10.5" fill="#94a3b8">Method const ∈ [0, ½]; max scan 0.4894 (N=1,867,442)</text>
+
+  <!-- Card 2 -->
+  <rect x="568" y="178" width="368" height="94" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="568" y="178" width="4" height="94" rx="2" fill="#38bdf8"/>
+  <text x="584" y="199" font-size="12.5" font-weight="700" fill="#f8fafc">2. Integer Delsarte Engine (Delsarte.lean)</text>
+  <text x="584" y="219" font-size="11" fill="#cbd5e1">Pythagorean triples p²+q²=r² remove cos(dθ) floats</text>
+  <text x="584" y="236" font-size="11" fill="#cbd5e1">T_j(d) = r^(2N−d) Re((p+iq)^d) ∈ ℤ, O(|C|·N) List sum</text>
+  <text x="584" y="254" font-size="10.5" fill="#94a3b8">Pure kernel decide (3.2 s total; zero native_decide)</text>
+
+  <!-- Card 3 -->
+  <rect x="568" y="286" width="368" height="94" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="568" y="286" width="4" height="94" rx="2" fill="#4ade80"/>
+  <text x="584" y="307" font-size="12.5" font-weight="700" fill="#f8fafc">3. Certified Separations &amp; Scope</text>
+  <text x="584" y="327" font-size="11" fill="#cbd5e1">9 certs (N=17..81, J=1..3, |τ| 54..1,650 digits)</text>
+  <text x="584" y="344" font-size="11" fill="#cbd5e1">window_barrier_beaten_16 (5&lt;6) &amp; _81 (11&lt;12)</text>
+  <text x="584" y="362" font-size="10.5" fill="#a78bfa">Scope: finite N only; Erdős #30 (O_ε(N^ε)) stays OPEN</text>
+</svg>

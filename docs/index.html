@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sliding-Window Barriers &amp; Exact Integer Delsarte Certificates for Sidon Sets (Lean 4)</title>
+  <meta name="description" content="Lean 4.36.0 formalization of the sliding-window barrier for Sidon sets and 9 kernel-checked exact integer rational-rotation Delsarte certificates up to N = 81.">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #f87171;
+      --ok: #4ade80;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.65;
+    }
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+      line-height: 1.2;
+      margin: 0 0 14px;
+      color: #f8fafc;
+    }
+    h2 {
+      font-size: 1.25rem;
+      margin: 36px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      color: #f8fafc;
+    }
+    p, li { color: var(--text); }
+    .lead {
+      font-size: 1.05rem;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
+    .callout {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin: 22px 0;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin: 22px 0;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat .k { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat .v { font-size: 1.45rem; font-weight: 700; margin-top: 4px; color: #f8fafc; }
+    .stat .v.bad { color: var(--danger); }
+    .stat .v.good { color: var(--ok); }
+    .stat .v.accent { color: var(--accent); }
+    .stat .v.violet { color: var(--violet); }
+    .stat .s { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    figure {
+      margin: 26px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    figure img { width: 100%; height: auto; display: block; border-radius: 8px; }
+    figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 10px; padding: 0 4px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+      font-size: 0.90rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #172033; color: #cbd5e1; font-weight: 600; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+    .pill-bad { color: var(--danger); font-weight: 600; }
+    .pill-good { color: var(--ok); font-weight: 600; }
+    .pill-accent { color: var(--accent); font-weight: 600; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86em;
+      background: #1e293b;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #e2e8f0;
+    }
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+    pre code { background: none; padding: 0; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 24px; }
+    .btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+    }
+    .btn:hover { background: #263449; text-decoration: none; }
+    footer {
+      margin-top: 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Lean 4.36.0 Formal Verification · Erdős Problem #30</div>
+  <h1>Sliding-Window Barriers &amp; Kernel-Checked Exact Integer Delsarte Certificates for Sidon Sets</h1>
+  <p class="lead">Machine-checked formalization of why the uniform sliding-window argument stops at <code>√N + N^(1/4)</code> — and 9 exact integer Pythagorean-rotation Delsarte certificates breaking it inside Lean's kernel up to <code>N = 81</code>.</p>
+
+  <div class="links">
+    <a class="btn" href="https://github.com/jrobert1430-cyber/erdos30-delsarte-barriers-lean">GitHub Repository</a>
+    <a class="btn" href="https://github.com/jrobert1430-cyber/erdos30-delsarte-barriers-lean/blob/main/REPORT.md">REPORT.md</a>
+    <a class="btn" href="https://github.com/jrobert1430-cyber/erdos30-delsarte-barriers-lean/blob/main/paper/main.pdf">Manuscript (PDF)</a>
+    <a class="btn" href="https://github.com/jrobert1430-cyber/erdos30-delsarte-barriers-lean/blob/main/verify/verify_receipt.py">verify_receipt.py</a>
+  </div>
+
+  <div class="callout">
+    <strong>Plain-English Bottom Line &amp; Scope:</strong> Erdős Problem #30 (<code>h(N) ≤ √N + O_ε(N^ε)</code>) remains <strong>open</strong>; this repository does <strong>not</strong> prove <code>Erdos30Conjecture</code>. Instead, we prove inside Lean 4.36.0's kernel that the classical uniform sliding-window inequality (<code>window_ineq</code>) cannot rule out <code>k = √N + N^(1/4)</code> along any fourth power <code>N = u⁴</code> (<code>u ≥ 2</code>), and we break past that barrier at finite <code>N ≤ 81</code> with purely integral rational-rotation Delsarte certificates (<code>Erdos30/Delsarte.lean</code>, zero <code>native_decide</code>), certifying <code>h(16) = 5 &lt; 6</code> and <code>h(81) = 11 &lt; 12</code>.
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="k">Lean 4.36 Audit</div>
+      <div class="v good">117 / 117</div>
+      <div class="s">1,835 LOC · 10 modules · 0 sorry · 0 native_decide</div>
+    </div>
+    <div class="stat">
+      <div class="k">Delsarte Certs</div>
+      <div class="v accent">9 Kernel-Checked</div>
+      <div class="s">N ∈ {17..81} · 3.2 s total kernel build</div>
+    </div>
+    <div class="stat">
+      <div class="k">Barrier Separations</div>
+      <div class="v good">N = 16 &amp; 81</div>
+      <div class="s">h(16) = 5 &lt; W(16)=6 · h(81) = 11 &lt; W(81)=12</div>
+    </div>
+    <div class="stat">
+      <div class="k">Erdős #30 Status</div>
+      <div class="v violet">Open (Finite N)</div>
+      <div class="s">Strict axioms: propext, Classical.choice, Quot.sound</div>
+    </div>
+  </div>
+
+  <figure>
+    <img src="overview.svg" alt="Overview of Sliding-Window Barriers and Kernel-Checked Integer Delsarte Certificates in Lean 4">
+    <figcaption><strong>Left:</strong> Comparison between the uniform sliding-window upper bound <code>W(N)</code> and kernel-certified exact Sidon sizes <code>h(N)</code> across all 10 certified points (<code>N = 16*</code> via monotonicity from <code>N = 17</code>). Dashed cyan boxes mark the fourth-power barrier separations at <code>N = 2⁴ = 16</code> and <code>N = 3⁴ = 81</code>. <strong>Right:</strong> Three-stage architecture eliminating floating-point trigonometry via Pythagorean triples.</figcaption>
+  </figure>
+
+  <h2>1. Headline Theorems &amp; Classical Foundation</h2>
+  <p>All theorems target the immutable specification in <a href="https://github.com/jrobert1430-cyber/erdos30-delsarte-barriers-lean/blob/main/Erdos30/Statement.lean"><code>Erdos30/Statement.lean</code></a> (<code>IsSidon</code>, <code>IsSidonIn</code>, <code>maxSidonSize</code>). Classical Sidon infrastructure in Lean 4 (including Singer's construction and Lindström bounds) was independently formalized by Hulak, Ramos, and de Queiroz (<code>arXiv:2605.03274</code>, May 2026).</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Result</th>
+        <th>Lean Theorem</th>
+        <th>Module</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>h(N)</code> attained by a Sidon witness; <code>k(k−1) ≤ 2(N−1)</code></td>
+        <td><code>exists_isSidonIn_card_eq_max</code>, <code>card_mul_card_sub_one_le</code></td>
+        <td><code>Basic.lean</code></td>
+      </tr>
+      <tr>
+        <td>Sliding-window inequality <code>k²m ≤ (N+m−1)(k+m−1)</code> (<code>m ≥ 1</code>)</td>
+        <td><code>window_ineq</code></td>
+        <td><code>Lindstrom.lean</code></td>
+      </tr>
+      <tr>
+        <td>Lindström &amp; Cilleruelo bounds: <code>h(N) ≤ √N + N^(1/4) + 1/2</code></td>
+        <td><code>maxSidonSize_le_lindstrom</code>, <code>maxSidonSize_le_sqrt_add_rpow_add_half</code></td>
+        <td><code>Lindstrom.lean</code></td>
+      </tr>
+      <tr>
+        <td>Erdős–Turán parabola (<code>p ≤ h(2p²)</code>) &amp; Ruzsa (<code>p−1 ≤ h(p(p−1))</code>)</td>
+        <td><code>prime_le_maxSidonSize</code>, <code>prime_sub_one_le_maxSidonSize</code></td>
+        <td><code>Constructions.lean</code>, <code>Ruzsa.lean</code></td>
+      </tr>
+      <tr>
+        <td>Bertrand lower bound <code>⌊√N⌋/2 ≤ h(N)</code> &amp; two-sided sequence</td>
+        <td><code>sqrt_div_two_le_maxSidonSize</code>, <code>two_sided_on_ruzsa_sequence</code></td>
+        <td><code>Ruzsa.lean</code>, <code>Frontier.lean</code></td>
+      </tr>
+      <tr>
+        <td><strong>Sliding-window barrier:</strong> at <code>N = u⁴</code> (<code>u ≥ 2</code>), <code>k = u²+u</code> satisfies <code>window_ineq</code> ∀ <code>m ≥ 1</code></td>
+        <td class="pill-bad"><code>window_barrier</code>, <code>barrier_value_eq</code></td>
+        <td><code>Frontier.lean</code></td>
+      </tr>
+      <tr>
+        <td>Integer Pythagorean Delsarte kernels &amp; <code>O(|C|·N)</code> pure-<code>List</code> evaluator</td>
+        <td class="pill-accent"><code>pyT_pd</code>, <code>certG_pd</code>, <code>delsarte_sidon_ineq</code>, <code>certRHSFast_eq</code></td>
+        <td><code>Delsarte.lean</code></td>
+      </tr>
+      <tr>
+        <td><strong>Formal barrier separations</strong> at <code>N = 16</code> (<code>5 &lt; 6</code>) &amp; <code>N = 81</code> (<code>11 &lt; 12</code>)</td>
+        <td class="pill-good"><code>window_barrier_beaten_16</code>, <code>window_barrier_beaten_81</code></td>
+        <td><code>DelsarteCerts.lean</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. All 9 Kernel-Checked Exact Integer Delsarte Certificates (<code>N = 16..81</code>)</h2>
+  <p>Replacing <code>cos(dθ_j)</code> with Gaussian integer powers <code>T_j(d) = r_j^(2N−d) Re((p_j + i q_j)^d)</code> at Pythagorean triples <code>p_j² + q_j² = r_j²</code> lets Lean's kernel verify each Delsarte certificate via <code>decide</code> (GMP integer reduction) with zero <code>native_decide</code>.</p>
+  <table>
+    <thead>
+      <tr>
+        <th class="num">N</th>
+        <th class="num">W(N)</th>
+        <th class="num">h(N)</th>
+        <th class="num">J</th>
+        <th class="num">|τ| digits</th>
+        <th>Pythagorean Triples (p, q, r)</th>
+        <th>Optimal Sidon Witness</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="num"><strong>16</strong> (2⁴)</td>
+        <td class="num">6</td>
+        <td class="num pill-good">5</td>
+        <td class="num">—</td>
+        <td class="num">—</td>
+        <td>Monotonicity from <code>N = 17</code></td>
+        <td><code>{1, 2, 5, 10, 12}</code></td>
+      </tr>
+      <tr>
+        <td class="num">17</td>
+        <td class="num">6</td>
+        <td class="num">5</td>
+        <td class="num">1</td>
+        <td class="num">54</td>
+        <td><code>(24, 7, 25)</code></td>
+        <td><code>{1, 2, 5, 10, 12}</code></td>
+      </tr>
+      <tr>
+        <td class="num">24</td>
+        <td class="num">7</td>
+        <td class="num">6</td>
+        <td class="num">1</td>
+        <td class="num">171</td>
+        <td><code>(2640, 511, 2689)</code></td>
+        <td><code>{1, 2, 5, 11, 13, 18}</code></td>
+      </tr>
+      <tr>
+        <td class="num">30</td>
+        <td class="num">8</td>
+        <td class="num">7</td>
+        <td class="num">1</td>
+        <td class="num">122</td>
+        <td><code>(84, 13, 85)</code></td>
+        <td><code>{1, 2, 5, 11, 19, 24, 26}</code></td>
+      </tr>
+      <tr>
+        <td class="num">32</td>
+        <td class="num">8</td>
+        <td class="num">7</td>
+        <td class="num">1</td>
+        <td class="num">153</td>
+        <td><code>(195, 28, 197)</code></td>
+        <td><code>{1, 2, 5, 11, 19, 24, 26}</code></td>
+      </tr>
+      <tr>
+        <td class="num">42</td>
+        <td class="num">9</td>
+        <td class="num">8</td>
+        <td class="num">1</td>
+        <td class="num">217</td>
+        <td><code>(323, 36, 325)</code></td>
+        <td><code>{1, 2, 5, 10, 16, 23, 33, 35}</code></td>
+      </tr>
+      <tr>
+        <td class="num">50</td>
+        <td class="num">10</td>
+        <td class="num">9</td>
+        <td class="num">2</td>
+        <td class="num">483</td>
+        <td><code>(264, 23, 265)</code>, <code>(220, 21, 221)</code></td>
+        <td><code>{1, 2, 6, 13, 26, 28, 36, 42, 45}</code></td>
+      </tr>
+      <tr>
+        <td class="num">54</td>
+        <td class="num">10</td>
+        <td class="num">9</td>
+        <td class="num">3</td>
+        <td class="num">922</td>
+        <td><code>(176, 57, 185)</code>, <code>(7161, 1360, 7289)</code>, <code>(8265, 728, 8297)</code></td>
+        <td><code>{1, 2, 6, 13, 26, 28, 36, 42, 45}</code></td>
+      </tr>
+      <tr>
+        <td class="num">67</td>
+        <td class="num">11</td>
+        <td class="num">10</td>
+        <td class="num">3</td>
+        <td class="num">1,441</td>
+        <td><code>(1591, 240, 1609)</code>, <code>(3440, 249, 3449)</code>, <code>(8881, 2280, 9169)</code></td>
+        <td><code>{1, 2, 7, 11, 24, 27, 35, 42, 54, 56}</code></td>
+      </tr>
+      <tr>
+        <td class="num"><strong>81</strong> (3⁴)</td>
+        <td class="num">12</td>
+        <td class="num pill-good">11</td>
+        <td class="num">3</td>
+        <td class="num">1,650</td>
+        <td><code>(416, 87, 425)</code>, <code>(3268, 405, 3293)</code>, <code>(9991, 600, 10009)</code></td>
+        <td><code>{1, 2, 5, 14, 29, 34, 48, 55, 65, 71, 73}</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Assumptions, Verification &amp; How to Challenge / Reproduce</h2>
+  <ul>
+    <li><strong>Locked target definitions:</strong> Every theorem imports <a href="https://github.com/jrobert1430-cyber/erdos30-delsarte-barriers-lean/blob/main/Erdos30/Statement.lean"><code>Erdos30/Statement.lean</code></a>. Challenging the semantic match starts by checking <code>IsSidon</code>, <code>IsSidonIn</code>, and <code>maxSidonSize</code> there.</li>
+    <li><strong>Zero <code>native_decide</code> / forbidden-token gate:</strong> <code>scripts/audit_axioms.sh</code> strips comments/strings via <code>scripts/strip_lean_comments.py</code>, rejects <code>sorry</code>, <code>admit</code>, <code>axiom</code>, <code>unsafe</code>, <code>partial</code>, <code>implemented_by</code>, <code>native_decide</code>, <code>extern</code>, and <code>opaque</code>, and runs <code>#print axioms</code> on all <code>117</code> audited declarations (allowing only <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>).</li>
+    <li><strong>Independent Python + Lean re-verification:</strong> <code>verify/verify_receipt.py --read-only</code> parses <code>data/cert_N*_k*.txt</code>, validates <code>p² + q² = r²</code>, recomputes exact integer Delsarte sums, checks Golomb witnesses and <code>W(N)</code> quadratic bounds, and re-runs both <code>audit_axioms.sh</code> and <code>scripts/AxCheck.lean</code> (<code>30/30</code> headline theorems).</li>
+    <li><strong>Unchecked boundaries:</strong> Finite-<code>N</code> certificates up to <code>N = 81</code> do not resolve Erdős #30 asymptotically; Singer's construction and 2023–2026 smoothed upper bounds (<code>0.998</code> to <code>0.945</code>) are cited in <code>SPEC_LOCKED.md</code> / <code>paper/main.pdf</code> but not formalized here; computational scans (<code>scripts/sidon_explorer.c</code> for <code>N ≤ 90</code>, <code>scripts/window_constant_scan.py</code> reaching <code>0.4894</code> at <code>N = 1,867,442</code>) are outside the Lean kernel.</li>
+  </ul>
+  <pre><code>lake build
+./scripts/audit_axioms.sh
+lake env lean scripts/AxCheck.lean
+python3 verify/verify_receipt.py --read-only</code></pre>
+
+  <footer>
+    Author: Josh Roberts · Dual-licensed under Apache-2.0 (Lean 4 formalization, scripts, certificates) and CC-BY-4.0 (manuscript &amp; docs).
+    Every theorem and exact integer certificate is deterministically verified by Lean 4.36.0 and <code>verify/verify_receipt.py</code>; AI-assisted proof engineering and drafting tools used during development are not required to verify any result.
+  </footer>
+</main>
+</body>
+</html>
